@@ -1,0 +1,42 @@
+/* Full-height player with the complete 9:16 product plate kept in view. */
+.player[data-v8] .videoLayer{isolation:isolate;overflow:hidden;background-color:#ebe5de}
+.player[data-v8] .videoLayer::before{content:"";position:absolute;inset:-7%;z-index:-1;background:var(--still8) center/cover;filter:blur(19px);opacity:.94}
+.player[data-v8] .videoLayer :is(#poster,video){object-fit:contain;object-position:50% 50%}
+.player[data-v8] .videoLayer :is(#poster,video){
+ --soft8:min(var(--rim8,0px),6cqw);
+ mask-image:linear-gradient(transparent var(--rim8,0px),black calc(var(--rim8,0px) + var(--soft8)),black calc(100% - var(--rim8,0px) - var(--soft8)),transparent calc(100% - var(--rim8,0px)))
+}
+.player[data-v8] .videoLayer .tint{background:linear-gradient(transparent 65%,#2d211538)}
+.player[data-v8] .videoLayer #detail8{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);container-type:inline-size;pointer-events:none}
+#detail8 span{position:absolute;color:white;font-size:3.75cqw;line-height:1.3;text-align:center;top:51%;left:5.5%;width:39%;font-weight:550}
+#detail8 span+span{left:56%}
+#detail8 small{font-size:3.2cqw;color:#526082}
+.player[data-v8] .inkNote.wholePhone{font-size:4.9cqw}
+.player[data-v8] .inkNote .beat{color:#215fed}
+.player[data-v8] .inkNote.syllables{display:grid;grid-auto-flow:column;align-items:center;gap:1.8cqw}
+.syllables i{width:1px;height:1em;background:#adbcd9}
+.player[data-v8] .deviceNote .syllabic{display:none}
+.player[data-v8] .showTabParts .syllabic{display:flex;justify-content:center;gap:1.55cqw;font-size:4.6cqw;border-top:1px solid #cbd3df;padding-top:1cqw;margin-top:1cqw}
+.player[data-v8] .showTabParts .syllabic strong{font-weight:650}
+.player[data-v8] .heavyTab .syllabic strong{text-transform:uppercase;color:#1d54e5}
+.player[data-v8] .inkNote.pairNote{width:94%;padding:2.7cqw 2.7cqw;letter-spacing:-.035em}
+.player[data-v8] .pairNote>div{grid-template-columns:minmax(0,1fr) minmax(0,.73fr) 33.5cqw;gap:1.3cqw;align-items:center;text-align:left}
+.player[data-v8] .pairNote>div:before{content:none}
+.player[data-v8] .pairNote .modelLine>span:first-child{justify-self:end}
+.player[data-v8] .pairNote>div [lang]{text-align:left;letter-spacing:-.05em}
+.player[data-v8] .pairNote .nextLine{padding-top:1.7cqw;margin-top:1.7cqw}
+.player[data-v8] .inkNote .osMean{font-size:3.52cqw}
+.player[data-v8] .pairNote .replace8{color:#215fed;min-width:0;}
+.player[data-v8] #panel[data-item="5"] .target{font-size:6cqw}
+.player[data-v8] #panel[data-item="5"] .target .blank{width:3.65em}
+.player[data-v8] .t8scene #detail8{display:none}
+.player[data-v8] .t8target{padding:0;box-shadow:none}
+.player[data-v8] #note{z-index:1}
+#rail .item small{font-size:12px}
+#rail .item .name{line-height:1.48}
+#rail .item .num{min-width:23px}
+@media(min-width:800px){#rail{padding-left:25px;padding-right:24px}#rail .item{gap:5px}}
+
+#detail8[data-shot="A03_end"] span{top:54%;left:13.5%;width:31%;font-size:3.5cqw;white-space:nowrap}
+#detail8[data-shot="A03_end"] span+span{left:56%}
+#detail8[data-shot="A04"] span{top:51%;font-size:3.5cqw}
