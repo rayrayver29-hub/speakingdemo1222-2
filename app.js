@@ -186,20 +186,15 @@ function picture(name){
 }
 function home(l=level){
  if(l===1){trip.home();return}
- stop();level=0;index=0;closing=false;phase='intro';buildTrack();show('intro');picture(frames.A01a);warmStill(frames.A01b);
+ stop();level=0;index=0;closing=false;phase='intro';buildTrack();show('intro');picture(frames.A01a);
  $('start').innerHTML='<button class="go" data-do="begin">开始上课</button>';
  updateRail();const first=track[0],v=vid(),t=token;
  if(first.video){
-  const item=clipPool.get(first.video,true);
-  const ready=src=>{
-   if(!src||token!==t||phase!=='intro')return;
-   setMovie(v,first,0,src);
-   if(first.custom){
-    const showFirst=()=>{if(token===t&&phase==='intro'){v.classList.add('front');poster.hidden=true}};
-    if(v.readyState>=2)showFirst();else v.addEventListener('loadeddata',showFirst,{once:true})
-   }
-  };
-  if(item.src)ready(item.src);else item.ready.then(ready)
+  setMovie(v,first,0,first.video);
+  if(first.custom){
+   const showFirst=()=>{if(token===t&&phase==='intro'){v.classList.add('front');poster.hidden=true}};
+   if(v.readyState>=2)showFirst();else v.addEventListener('loadeddata',showFirst,{once:true})
+  }
  }
 }
 function stop(keepCaption=false){
@@ -212,10 +207,17 @@ function stop(keepCaption=false){
 }
 function setMovie(v,r,offset,url){
  if(v.dataset.key!==r.video||v.getAttribute('src')!==url||v.error){
-  v.dataset.key=r.video;v.src=url;v.load()
+  v.dataset.key=r.video;v.preload='auto';v.src=url;v.load()
  }
  v.defaultPlaybackRate=speed;v.playbackRate=speed;v.preservesPitch=true;
- if(v.ended||Math.abs(v.currentTime-r.start-offset)>.025)v.currentTime=r.start+offset
+ const target=r.start+offset;
+ // WebKit may discard a pre-metadata seek. Never apply an old seek after a jump.
+ const owner=token;
+ const seek=()=>{
+  if(owner===token&&v.dataset.key===r.video&&(v.ended||Math.abs(v.currentTime-target)>.025))v.currentTime=target
+ };
+ if(v.readyState>=1)seek();
+ else if(target>0)v.addEventListener('loadedmetadata',seek,{once:true})
 }
 function start(i=0,openControls=true){
  if(level===1){trip.start(i,openControls);return}
@@ -241,7 +243,7 @@ function goTo(p,offset,stay,openControls=false){
  if(!level&&!r.retry){
   if(r.video&&!r.custom){
    warmStill(frame8(r.key));
-   if(!r.pure&&!closing)warmStill(frame8((r.inBetween?track[p+1].key:r.key)+'_end'))
+   if(!r.pure&&!closing&&r.key!=='A01a')warmStill(frame8((r.inBetween?track[p+1].key:r.key)+'_end'))
   }
  }
  if(level===1)trip.enter(r);
@@ -257,7 +259,7 @@ function goTo(p,offset,stay,openControls=false){
  if(!paused)loopID=requestAnimationFrame(tick)
 }
 function playVideo(){
- if(moviePending||sliding||paused)return;
+ if(sliding||paused)return;
  const v=vid(),t=token;
  if(phase==='play')watchProgress();
  v.play().catch(e=>{
@@ -396,7 +398,7 @@ function paint(){
  }
 }
 function tick(){
- if(paused||sliding||moviePending)return;
+ if(paused||sliding)return;
  const r=page(),v=vid();if(!r)return;
  if(phase==='play'){
   if(r.video&&(v.seeking||v.readyState<2&&!v.ended)){loopID=requestAnimationFrame(tick);return}
@@ -423,11 +425,10 @@ function toggle(){
  if(phase==='intro'){start(0);return}
  if(phase!=='play'||sliding)return;
  if(paused&&restartMovie){
-  clipPool.forget(page().video);goTo(part,nowPos,false,true);return
+  delete vid().dataset.key;goTo(part,nowPos,false,true);return
  }
  paused=!paused;updateRail();controls();cancelAnimationFrame(loopID);
  if(paused){hideBuffer();vid().pause()}
- else if(moviePending){showBufferSoon();return}
  else{
   voice.pause();resetClock();playVideo();
   loopID=requestAnimationFrame(tick)
@@ -452,7 +453,7 @@ function skip(){
 function ask(jumpToEnd=false){
  hideBuffer();
  cancelAnimationFrame(loopID);paused=false;phase='ask';let r=page(),v=vid();
- if(r.video&&!moviePending){
+ if(r.video){
   v.muted=true;
   if(r.retry){
    v.pause();
@@ -472,7 +473,6 @@ function ask(jumpToEnd=false){
   clearMovieBinding();v.pause();picture(frame8(step().scene+'_end'))
  }
  show('ask');updateRail();preloadModel(index);renderAsk();
- if(!r.retry&&!moviePending)warmFeedback();
  if(r.video&&!r.freeze&&r.end-r.wait>.6)loopID=requestAnimationFrame(tick)
 }
 function scrubStart(){

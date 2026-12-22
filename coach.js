@@ -16,10 +16,6 @@ function firstClip(){
  const id=feedbackId(level,index);
  return errFiles[id]||feedbackClips[id]
 }
-function warmFeedback(){
- const clip=firstClip();
- if(clip&&!clip.url&&!navigator.connection?.saveData)clipPool.get(filmURL(clip.key))
-}
 function playFeedback(clip){
  const {key,duration:dur,cues}=clip;
  const words=cues.map(([at,txt],n)=>({at,txt,k:key,n}));
